@@ -168,15 +168,15 @@ function folivro_buscar_paginas_openlibrary(string $wId, string $cacheDir): int 
                 $ch = curl_init($url);
                 curl_setopt_array($ch, [
                     CURLOPT_RETURNTRANSFER => true,
-                    CURLOPT_CONNECTTIMEOUT => 2,
-                    CURLOPT_TIMEOUT => 3,
+                    CURLOPT_CONNECTTIMEOUT => 3,
+                    CURLOPT_TIMEOUT => 5,
                     CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
                     CURLOPT_ENCODING => '',
-                    CURLOPT_FOLLOWLOCATION => true,
                     CURLOPT_SSL_VERIFYPEER => $verifySsl,
                     CURLOPT_SSL_VERIFYHOST => $verifySsl ? 2 : 0,
                     CURLOPT_USERAGENT => 'FOLIVRO-Academic-Demo/1.0 (TCC Platform; contact@folivro.local)',
                 ]);
+                @curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
                 $raw = curl_exec($ch);
                 $err = curl_errno($ch);
                 curl_close($ch);

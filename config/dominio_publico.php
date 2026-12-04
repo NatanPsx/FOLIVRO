@@ -480,11 +480,12 @@ function folivro_dp_buscar_html_wikisource(string $wikiPage): ?string
         $ch = curl_init($url);
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_USERAGENT => 'FOLIVRO-Academic-Reader/1.0 (https://github.com/NatanPsx/FOLIVRO)',
             CURLOPT_SSL_VERIFYPEER => false,
+            CURLOPT_SSL_VERIFYHOST => 0,
             CURLOPT_TIMEOUT => 7,
         ]);
+        @curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
         $raw = (string) curl_exec($ch);
         curl_close($ch);
     } else {
