@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/env.php';
+
 function folivro_database(): PDO
 {
     static $pdo = null;
@@ -8,11 +10,11 @@ function folivro_database(): PDO
         return $pdo;
     }
 
-    $host = getenv('FOLIVRO_DB_HOST') ?: '127.0.0.1';
-    $port = getenv('FOLIVRO_DB_PORT') ?: '3306';
-    $name = getenv('FOLIVRO_DB_NAME') ?: 'folivro';
-    $user = getenv('FOLIVRO_DB_USER') ?: 'root';
-    $pass = getenv('FOLIVRO_DB_PASS') ?: '';
+    $host = folivro_env('FOLIVRO_DB_HOST', '127.0.0.1') ?? '127.0.0.1';
+    $port = folivro_env('FOLIVRO_DB_PORT', '3306') ?? '3306';
+    $name = folivro_env('FOLIVRO_DB_NAME', 'folivro') ?? 'folivro';
+    $user = folivro_env('FOLIVRO_DB_USER', 'root') ?? 'root';
+    $pass = folivro_env('FOLIVRO_DB_PASS', '') ?? '';
     $options = [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
