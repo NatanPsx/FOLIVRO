@@ -112,7 +112,7 @@ if (!function_exists('folivro_executar_curl_multi')) {
         if (empty($urls)) return [];
         if (!function_exists('curl_multi_init') || !function_exists('curl_multi_exec')) {
             $results = [];
-            $seqTimeout = max($timeout, 8);
+            $seqTimeout = min(max($timeout, 5), 6);
             $debugLog = [];
             if (function_exists('curl_init') && function_exists('curl_exec')) {
                 foreach ($urls as $k => $u) {
@@ -120,7 +120,7 @@ if (!function_exists('folivro_executar_curl_multi')) {
                     curl_setopt_array($ch, [
                         CURLOPT_RETURNTRANSFER => true,
                         CURLOPT_TIMEOUT => $seqTimeout,
-                        CURLOPT_CONNECTTIMEOUT => 5,
+                        CURLOPT_CONNECTTIMEOUT => 3,
                         CURLOPT_ENCODING => '',
                         CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
                         CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,

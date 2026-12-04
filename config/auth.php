@@ -1093,6 +1093,11 @@ function folivro_capa_url(?string $capa, string $titulo = '', string $autor = ''
             if (is_file($rootDir . '/' . $cachedRel) && filesize($rootDir . '/' . $cachedRel) > 800) {
                 return $cachedRel;
             }
+            $httpHost = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+            $ehLocal = ($httpHost === '' || str_starts_with($httpHost, 'localhost') || str_starts_with($httpHost, '127.0.0.1'));
+            if (!$ehLocal) {
+                return 'https://covers.openlibrary.org/b/id/' . $cid . '-' . $sz . '.jpg';
+            }
             return 'api/capa.php?id=' . $cid . '&s=' . $sz
                 . '&t=' . rawurlencode($titulo !== '' ? $titulo : 'Obra Literária')
                 . '&a=' . rawurlencode($autor !== '' ? $autor : 'Acervo FOLIVRO');

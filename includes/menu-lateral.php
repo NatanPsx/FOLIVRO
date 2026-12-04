@@ -112,8 +112,8 @@ $_hrefBusca = 'pesquisa.php' . ($_buscaRaw !== '' ? '?busca=' . rawurlencode($_b
         } catch (_) {}
     }
 
-    atualizarNotificacoesChat();
-    setInterval(atualizarNotificacoesChat, 8000);
+    setTimeout(atualizarNotificacoesChat, 1500);
+    setInterval(atualizarNotificacoesChat, 20000);
     document.addEventListener('visibilitychange', () => {
         if (!document.hidden) atualizarNotificacoesChat();
     });
