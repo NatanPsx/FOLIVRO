@@ -263,9 +263,17 @@
         if (!append) {
             mostrarMensagem(container, 'Buscando livros no catálogo aberto…', 'estado-carregando');
         }
+        if (!append && window.__folivroBuscaAbort) {
+            try { window.__folivroBuscaAbort.abort(); } catch (_) {}
+        }
+        const controller = new AbortController();
+        if (!append) {
+            window.__folivroBuscaAbort = controller;
+        }
         try {
             const response = await fetch(`${API_URL}?q=${encodeURIComponent(queryLimpa)}&sort=${encodeURIComponent(sort)}&limit=${limit}&offset=${offset}`, {
-                headers: { Accept: 'application/json' }
+                headers: { Accept: 'application/json' },
+                signal: controller.signal
             });
             const data = await response.json();
             if (!response.ok) {
@@ -276,6 +284,9 @@
             }
             return renderizar(data);
         } catch (error) {
+            if (error && error.name === 'AbortError') {
+                return 0;
+            }
             if (!append) {
                 mostrarMensagem(container, 'Não foi possível carregar o catálogo agora. Confira a conexão e tente novamente.', 'estado-erro');
             }
@@ -377,11 +388,11 @@
                 return;
             }
 
-            // Dispara busca automática após 3 caracteres e pausa de 450ms
+            // Dispara busca automática após 3 caracteres e pausa de 700ms
             if (queryLimpa.length >= 3) {
                 debounceTimer = setTimeout(() => {
                     executarBusca(queryLimpa);
-                }, 450);
+                }, 700);
             }
         });
 

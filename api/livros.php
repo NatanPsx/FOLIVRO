@@ -108,11 +108,11 @@ if (!function_exists('folivro_normalizar_titulo_chave')) {
 }
 
 if (!function_exists('folivro_executar_curl_multi')) {
-    function folivro_executar_curl_multi(array $urls, int $timeout = 4, bool $verifySsl = false): array {
+    function folivro_executar_curl_multi(array $urls, int $timeout = 4, bool $verifySsl = false, bool $stopOnFirstSuccess = true): array {
         if (empty($urls)) return [];
         if (!function_exists('curl_multi_init') || !function_exists('curl_multi_exec')) {
             $results = [];
-            $seqTimeout = min(max($timeout, 5), 6);
+            $seqTimeout = min(max($timeout, 4), 5);
             $debugLog = [];
             if (function_exists('curl_init') && function_exists('curl_exec')) {
                 foreach ($urls as $k => $u) {
@@ -136,12 +136,18 @@ if (!function_exists('folivro_executar_curl_multi')) {
                     curl_close($ch);
                     if ($httpCode === 200 && is_string($content) && $content !== '') {
                         $results[$k] = $content;
+                        if ($stopOnFirstSuccess) {
+                            $decoded = json_decode($content, true);
+                            if (is_array($decoded) && !empty($decoded['docs'])) {
+                                break;
+                            }
+                        }
                     } else {
                         $debugLog[$k] = "curl http={$httpCode} err={$curlErr}";
                     }
                 }
                 if (empty($results) && $verifySsl) {
-                    return folivro_executar_curl_multi($urls, $timeout, false);
+                    return folivro_executar_curl_multi($urls, $timeout, false, $stopOnFirstSuccess);
                 }
                 if (!empty($results)) {
                     return $results;
@@ -155,6 +161,9 @@ if (!function_exists('folivro_executar_curl_multi')) {
                 $r = @file_get_contents($u, false, $ctx);
                 if ($r) {
                     $results[$k] = $r;
+                    if ($stopOnFirstSuccess) {
+                        break;
+                    }
                 } else {
                     $debugLog[$k] = ($debugLog[$k] ?? '') . ' | fopen=failed';
                 }
