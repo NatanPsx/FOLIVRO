@@ -54,8 +54,8 @@ function folivro_database(): PDO
     }
 
     try {
-        $appliedCount = (int) $pdo->query("SELECT COUNT(*) FROM _folivro_migrations WHERE version IN ('001_initial_schema', '002_openlibrary_catalog', '003_copyright_and_moderation', '004_chat_security_and_copyright', '005_editorial_review_and_chapter_hashes', '006_disable_public_default_admin', '007_portable_demo_seed', '008_seed_normal_test_user', '009_age_classification_and_birthdate', '010_add_genres_to_historias', '011_hybrid_moderation_smart_publishing', '012_seed_current_books_and_works', '013_loja_marketplace', '014_seed_loja_marketplace', '015_sistema_config', '016_sincronizar_obras_estudio_loja', '017_chat_solicitacoes', '018_chat_notificacoes', '019_gepeto_obras_completas_e_capas', '020_apoie_criador_e_postagem_imediata', '021_seed_usuario_natan')")->fetchColumn();
-        if ($appliedCount === 21) {
+        $appliedCount = (int) $pdo->query("SELECT COUNT(*) FROM _folivro_migrations WHERE version IN ('001_initial_schema', '002_openlibrary_catalog', '003_copyright_and_moderation', '004_chat_security_and_copyright', '005_editorial_review_and_chapter_hashes', '006_disable_public_default_admin', '007_portable_demo_seed', '008_seed_normal_test_user', '009_age_classification_and_birthdate', '010_add_genres_to_historias', '011_hybrid_moderation_smart_publishing', '012_seed_current_books_and_works', '013_loja_marketplace', '014_seed_loja_marketplace', '015_sistema_config', '016_sincronizar_obras_estudio_loja', '017_chat_solicitacoes', '018_chat_notificacoes', '019_gepeto_obras_completas_e_capas', '020_apoie_criador_e_postagem_imediata', '021_seed_usuario_natan', '022_capas_originais_openlibrary')")->fetchColumn();
+        if ($appliedCount === 22) {
             return $pdo;
         }
     } catch (PDOException $e) {
@@ -734,6 +734,32 @@ function folivro_database(): PDO
             require_once __DIR__ . '/../database/seeds/021_seed_natan.php';
             folivro_seed_natan($pdo);
             $pdo->exec("INSERT INTO _folivro_migrations (version) VALUES ('021_seed_usuario_natan')");
+        }
+
+        // Migração 022: Capas naturais da Open Library nas obras da Open Library e Domínio Público (mantendo capas criadas apenas nas obras do FOLIVRO).
+        $mig22 = $pdo->query("SELECT 1 FROM _folivro_migrations WHERE version = '022_capas_originais_openlibrary' LIMIT 1")->fetchColumn();
+        if (!$mig22) {
+            $capasOriginais = [
+                'OL66554W'    => 'https://covers.openlibrary.org/b/id/14348537-M.jpg',
+                'OL18020194W' => 'https://covers.openlibrary.org/b/id/10473609-M.jpg',
+                'OL138052W'   => 'https://covers.openlibrary.org/b/id/10527843-L.jpg',
+                'OL1168083W'  => 'https://covers.openlibrary.org/b/id/9267242-M.jpg',
+                'OL36287W'    => 'https://covers.openlibrary.org/b/id/14566393-M.jpg',
+                'OL1168007W'  => 'https://covers.openlibrary.org/b/id/11261770-M.jpg',
+                'OL263058W'   => 'https://covers.openlibrary.org/b/id/647501-M.jpg',
+                'OL262884W'   => 'https://covers.openlibrary.org/b/id/123152-M.jpg',
+                'OL262969W'   => 'https://covers.openlibrary.org/b/id/647504-M.jpg',
+                'OL1140846W'  => 'https://covers.openlibrary.org/b/id/8176059-M.jpg',
+                'OL1109715W'  => 'https://covers.openlibrary.org/b/id/2664651-M.jpg',
+                'OL263000W'   => 'https://covers.openlibrary.org/b/id/123420-M.jpg',
+                'OL14862849W' => 'https://covers.openlibrary.org/b/id/12032460-M.jpg',
+                'OL1893502W'  => 'https://covers.openlibrary.org/b/id/12039898-M.jpg',
+            ];
+            $stmtCapa = $pdo->prepare('UPDATE livro SET capa_livro = ? WHERE id_externo_livro = ?');
+            foreach ($capasOriginais as $extId => $urlCapa) {
+                $stmtCapa->execute([$urlCapa, $extId]);
+            }
+            $pdo->exec("INSERT INTO _folivro_migrations (version) VALUES ('022_capas_originais_openlibrary')");
         }
     } catch (PDOException $e) {
         // Registra o motivo exato no log do PHP para facilitar o diagnóstico.
