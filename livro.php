@@ -265,7 +265,7 @@ function folivro_obter_dados_openlibrary(string $wId, string $autorConhecido = '
     $ratingsRaw = null;
     $editionsRaw = null;
 
-    if (function_exists('curl_multi_init')) {
+    if (function_exists('curl_multi_init') && function_exists('curl_multi_exec')) {
         foreach ([true, false] as $verifySsl) {
             $mh = curl_multi_init();
             if (defined('CURLMOPT_PIPELINING') && defined('CURLPIPE_NOTHING')) {
@@ -312,6 +312,35 @@ function folivro_obter_dados_openlibrary(string $wId, string $autorConhecido = '
             curl_close($chRatings);
             curl_close($chEditions);
 
+            if ($workRaw || $workErr !== 60) {
+                break;
+            }
+        }
+    } elseif (function_exists('curl_init') && function_exists('curl_exec')) {
+        $fetchSingleCurl = static function (string $url, bool $verifySsl): array {
+            $ch = curl_init($url);
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_TIMEOUT => 4,
+                CURLOPT_CONNECTTIMEOUT => 2,
+                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
+                CURLOPT_ENCODING => '',
+                CURLOPT_FOLLOWLOCATION => true,
+                CURLOPT_SSL_VERIFYPEER => $verifySsl,
+                CURLOPT_SSL_VERIFYHOST => $verifySsl ? 2 : 0,
+                CURLOPT_USERAGENT => 'FOLIVRO-Academic-Demo/1.0 (TCC Platform; contact@folivro.local)',
+                CURLOPT_HTTPHEADER => ['Accept: application/json'],
+            ]);
+            $raw = curl_exec($ch);
+            $err = curl_errno($ch);
+            curl_close($ch);
+            return [is_string($raw) ? $raw : null, $err];
+        };
+        foreach ([true, false] as $verifySsl) {
+            [$workRaw, $workErr] = $fetchSingleCurl("https://openlibrary.org/works/{$wId}.json", $verifySsl);
+            [$ratingsRaw] = $fetchSingleCurl("https://openlibrary.org/works/{$wId}/ratings.json", $verifySsl);
+            [$editionsRaw] = $fetchSingleCurl("https://openlibrary.org/works/{$wId}/editions.json?limit=20", $verifySsl);
             if ($workRaw || $workErr !== 60) {
                 break;
             }

@@ -337,15 +337,15 @@ $csrf = folivro_escape(folivro_csrf_token());
                             <?php if ($estadoChatPerfil && ($estadoChatPerfil['status_conversa'] ?? 'aceita') === 'pendente'): ?>
                                 <?php if ((int) ($estadoChatPerfil['id_solicitante'] ?? 0) === $uid): ?>
                                     <span class="selo-status selo-comprado">Solicitação de mensagem pendente</span>
-                                    <a class="filtro-pilula" href="chat.php?conversa=<?= (int) $estadoChatPerfil['id_conversa'] ?>">Ver no chat</a>
+                                    <a class="filtro-pilula" href="mensagens.php?conversa=<?= (int) $estadoChatPerfil['id_conversa'] ?>">Ver no chat</a>
                                 <?php else: ?>
                                     <span class="selo-status selo-comprado">Solicitou conversar com você</span>
-                                    <a class="botao-adicionar-livro" href="chat.php?conversa=<?= (int) $estadoChatPerfil['id_conversa'] ?>">Responder no chat</a>
+                                    <a class="botao-adicionar-livro" href="mensagens.php?conversa=<?= (int) $estadoChatPerfil['id_conversa'] ?>">Responder no chat</a>
                                 <?php endif; ?>
                             <?php elseif ($estadoChatPerfil && ($estadoChatPerfil['status_conversa'] ?? 'aceita') === 'aceita'): ?>
-                                <a class="filtro-pilula" href="chat.php?conversa=<?= (int) $estadoChatPerfil['id_conversa'] ?>">Abrir conversa no chat</a>
+                                <a class="filtro-pilula" href="mensagens.php?conversa=<?= (int) $estadoChatPerfil['id_conversa'] ?>">Abrir conversa no chat</a>
                             <?php else: ?>
-                                <form method="post" action="chat.php" style="display:inline;">
+                                <form method="post" action="mensagens.php" style="display:inline;">
                                     <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
                                     <input type="hidden" name="acao" value="iniciar_conversa">
                                     <input type="hidden" name="id_destinatario" value="<?= (int) $idAlvo ?>">

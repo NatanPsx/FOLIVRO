@@ -478,7 +478,7 @@ $csrf = folivro_escape(folivro_csrf_token());
                                     <?= $usuarioSegue ? '✓ Seguindo autor(a)' : '+ Seguir autor(a)' ?>
                                 </button>
                             </form>
-                            <a class="filtro-pilula btn-acao-compacto" href="chat.php?usuario=<?= (int) $idAutor ?>">
+                            <a class="filtro-pilula btn-acao-compacto" href="mensagens.php?usuario=<?= (int) $idAutor ?>">
                                 <?= folivro_icone('chat-folivro', 'folivro-icon-xs') ?> Conversar
                             </a>
                         <?php endif; ?>

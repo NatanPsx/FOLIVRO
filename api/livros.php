@@ -110,8 +110,36 @@ if (!function_exists('folivro_normalizar_titulo_chave')) {
 if (!function_exists('folivro_executar_curl_multi')) {
     function folivro_executar_curl_multi(array $urls, int $timeout = 4, bool $verifySsl = false): array {
         if (empty($urls)) return [];
-        if (!function_exists('curl_multi_init')) {
+        if (!function_exists('curl_multi_init') || !function_exists('curl_multi_exec')) {
             $results = [];
+            if (function_exists('curl_init') && function_exists('curl_exec')) {
+                foreach ($urls as $k => $u) {
+                    $ch = curl_init($u);
+                    curl_setopt_array($ch, [
+                        CURLOPT_RETURNTRANSFER => true,
+                        CURLOPT_TIMEOUT => $timeout,
+                        CURLOPT_CONNECTTIMEOUT => 2,
+                        CURLOPT_ENCODING => '',
+                        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                        CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
+                        CURLOPT_FOLLOWLOCATION => true,
+                        CURLOPT_SSL_VERIFYPEER => $verifySsl,
+                        CURLOPT_SSL_VERIFYHOST => $verifySsl ? 2 : 0,
+                        CURLOPT_USERAGENT => 'FOLIVRO-Academic-Demo/1.0 (TCC Platform; contact@folivro.local)',
+                        CURLOPT_HTTPHEADER => ['Accept: application/json'],
+                    ]);
+                    $content = curl_exec($ch);
+                    $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                    curl_close($ch);
+                    if ($httpCode === 200 && is_string($content) && $content !== '') {
+                        $results[$k] = $content;
+                    }
+                }
+                if (empty($results) && $verifySsl) {
+                    return folivro_executar_curl_multi($urls, $timeout, false);
+                }
+                return $results;
+            }
             $ctx = stream_context_create([
                 'http' => ['method' => 'GET', 'timeout' => $timeout, 'header' => "User-Agent: FOLIVRO-Academic-Demo/1.0\r\nAccept: application/json\r\n"],
                 'ssl' => ['verify_peer' => $verifySsl, 'verify_peer_name' => $verifySsl]

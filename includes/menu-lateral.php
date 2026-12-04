@@ -53,7 +53,7 @@ $_hrefBusca = 'pesquisa.php' . ($_buscaRaw !== '' ? '?busca=' . rawurlencode($_b
             <span class="rotulo-menu">Metas</span>
         </a>
 
-        <a href="chat.php"
+        <a href="mensagens.php"
            class="item-menu<?= $menuAtivo === 'chat' ? ' ativo' : '' ?>"
            title="Chat literário seguro"
            <?= $menuAtivo === 'chat' ? 'aria-current="page"' : '' ?>>
@@ -82,7 +82,7 @@ $_hrefBusca = 'pesquisa.php' . ($_buscaRaw !== '' ? '?busca=' . rawurlencode($_b
     async function atualizarNotificacoesChat() {
         if (document.hidden) return;
         try {
-            const resp = await fetch('api/chat.php?acao=nao_lidas', { credentials: 'same-origin' });
+            const resp = await fetch('api/mensagens.php?acao=nao_lidas', { credentials: 'same-origin' });
             if (!resp.ok) return;
             const dados = await resp.json();
             if (!dados || !dados.ok) return;
