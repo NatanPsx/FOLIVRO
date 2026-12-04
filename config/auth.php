@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/env.php';
 require_once __DIR__ . '/../includes/icones-folivro.php';
 
 /** Versão vigente dos termos de uso/privacidade (registrada em termos_aceitos.versao_termos). */
@@ -11,14 +12,23 @@ ini_set('display_errors', '0');
 ini_set('log_errors', '1');
 
 set_exception_handler(static function (Throwable $e): void {
+    $detalhe = get_class($e) . ': ' . $e->getMessage() . ' em ' . basename($e->getFile()) . ':' . $e->getLine();
     error_log('[FOLIVRO] Exceção não tratada: ' . $e->getMessage() . ' em ' . $e->getFile() . ':' . $e->getLine());
+    $debugAtivo = (folivro_env('FOLIVRO_DEBUG', '0') === '1');
     if (!headers_sent()) {
         http_response_code(500);
         if (str_contains(str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? ''), '/api/')) {
             header('Content-Type: application/json; charset=utf-8');
-            exit(json_encode(['error' => 'Ocorreu um erro interno ao processar a solicitação.'], JSON_UNESCAPED_UNICODE));
+            $payload = ['error' => 'Ocorreu um erro interno ao processar a solicitação.'];
+            if ($debugAtivo) {
+                $payload['debug'] = $detalhe;
+            }
+            exit(json_encode($payload, JSON_UNESCAPED_UNICODE));
         }
         header('Content-Type: text/html; charset=utf-8');
+    }
+    if ($debugAtivo) {
+        exit('Erro interno (DEBUG): ' . htmlspecialchars($detalhe, ENT_QUOTES, 'UTF-8'));
     }
     exit('Não foi possível concluir a solicitação no momento. Tente novamente em instantes.');
 });
