@@ -112,41 +112,55 @@ if (!function_exists('folivro_executar_curl_multi')) {
         if (empty($urls)) return [];
         if (!function_exists('curl_multi_init') || !function_exists('curl_multi_exec')) {
             $results = [];
+            $seqTimeout = max($timeout, 8);
+            $debugLog = [];
             if (function_exists('curl_init') && function_exists('curl_exec')) {
                 foreach ($urls as $k => $u) {
                     $ch = curl_init($u);
                     curl_setopt_array($ch, [
                         CURLOPT_RETURNTRANSFER => true,
-                        CURLOPT_TIMEOUT => $timeout,
-                        CURLOPT_CONNECTTIMEOUT => 2,
+                        CURLOPT_TIMEOUT => $seqTimeout,
+                        CURLOPT_CONNECTTIMEOUT => 5,
                         CURLOPT_ENCODING => '',
                         CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
                         CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
-                        CURLOPT_FOLLOWLOCATION => true,
                         CURLOPT_SSL_VERIFYPEER => $verifySsl,
                         CURLOPT_SSL_VERIFYHOST => $verifySsl ? 2 : 0,
                         CURLOPT_USERAGENT => 'FOLIVRO-Academic-Demo/1.0 (TCC Platform; contact@folivro.local)',
                         CURLOPT_HTTPHEADER => ['Accept: application/json'],
                     ]);
+                    @curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
                     $content = curl_exec($ch);
                     $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                    $curlErr = curl_error($ch);
                     curl_close($ch);
                     if ($httpCode === 200 && is_string($content) && $content !== '') {
                         $results[$k] = $content;
+                    } else {
+                        $debugLog[$k] = "curl http={$httpCode} err={$curlErr}";
                     }
                 }
                 if (empty($results) && $verifySsl) {
                     return folivro_executar_curl_multi($urls, $timeout, false);
                 }
-                return $results;
+                if (!empty($results)) {
+                    return $results;
+                }
             }
             $ctx = stream_context_create([
-                'http' => ['method' => 'GET', 'timeout' => $timeout, 'header' => "User-Agent: FOLIVRO-Academic-Demo/1.0\r\nAccept: application/json\r\n"],
+                'http' => ['method' => 'GET', 'timeout' => $seqTimeout, 'header' => "User-Agent: FOLIVRO-Academic-Demo/1.0\r\nAccept: application/json\r\n"],
                 'ssl' => ['verify_peer' => $verifySsl, 'verify_peer_name' => $verifySsl]
             ]);
             foreach ($urls as $k => $u) {
                 $r = @file_get_contents($u, false, $ctx);
-                if ($r) $results[$k] = $r;
+                if ($r) {
+                    $results[$k] = $r;
+                } else {
+                    $debugLog[$k] = ($debugLog[$k] ?? '') . ' | fopen=failed';
+                }
+            }
+            if (!empty($debugLog)) {
+                $GLOBALS['__folivro_ol_debug'] = $debugLog;
             }
             return $results;
         }
@@ -980,11 +994,15 @@ foreach ($slice as &$item) {
 }
 unset($item);
 
-echo json_encode([
+$payload = [
     'items' => $slice,
     'offset' => $offset,
     'limit' => $limit,
     'total' => $total,
     'count' => count($slice),
     'hasMore' => ($offset + count($slice) < $total),
-], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+];
+if (folivro_env('FOLIVRO_DEBUG', '0') === '1' && !empty($GLOBALS['__folivro_ol_debug'])) {
+    $payload['olDebug'] = $GLOBALS['__folivro_ol_debug'];
+}
+echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

@@ -321,17 +321,17 @@ function folivro_obter_dados_openlibrary(string $wId, string $autorConhecido = '
             $ch = curl_init($url);
             curl_setopt_array($ch, [
                 CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_TIMEOUT => 4,
-                CURLOPT_CONNECTTIMEOUT => 2,
+                CURLOPT_TIMEOUT => 8,
+                CURLOPT_CONNECTTIMEOUT => 5,
                 CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
                 CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
                 CURLOPT_ENCODING => '',
-                CURLOPT_FOLLOWLOCATION => true,
                 CURLOPT_SSL_VERIFYPEER => $verifySsl,
                 CURLOPT_SSL_VERIFYHOST => $verifySsl ? 2 : 0,
                 CURLOPT_USERAGENT => 'FOLIVRO-Academic-Demo/1.0 (TCC Platform; contact@folivro.local)',
                 CURLOPT_HTTPHEADER => ['Accept: application/json'],
             ]);
+            @curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
             $raw = curl_exec($ch);
             $err = curl_errno($ch);
             curl_close($ch);
