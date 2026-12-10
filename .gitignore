@@ -1,7 +1,14 @@
-# Ignora apenas a pasta de backups locais pesados (.zip) e documentos do TCC
+# Ignora backups locais pesados (.zip) e documentos escritos/apresentações do TCC
 /backups/
+/documentos/
 TCC_ESCRITO_FOLIVRO-v22.docx
 *.docx
+*.doc
+*.pdf
+*.pptx
+*.ppt
+*.xlsx
+*.xls
 .env
 /storage/
 
