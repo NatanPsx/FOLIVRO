@@ -1,7 +1,6 @@
 # Ignora backups locais pesados (.zip) e documentos escritos/apresentações do TCC
 /backups/
 /documentos/
-/lib/pagamento/
 TCC_ESCRITO_FOLIVRO-v22.docx
 *.docx
 *.doc
